@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Elite European eFootball League – Season 04</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #131b2e;
+    --card2: #1a243d;
+    --accent: #f5b942;
+    --accent2: #38bdf8;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --ok: #22c55e;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border-bottom: 2px solid var(--accent);
+    padding: 18px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand h1 { font-size: 1.35rem; color: var(--accent); letter-spacing: 0.5px; }
+  .brand p { font-size: 0.85rem; color: var(--muted); }
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    cursor: pointer; border: none; border-radius: 8px; padding: 8px 14px;
+    font-weight: 600; font-size: 0.85rem; transition: 0.15s ease;
+  }
+  .btn-gold { background: var(--accent); color: #0b0f19; }
+  .btn-gold:hover { filter: brightness(1.08); }
+  .btn-blue { background: var(--accent2); color: #0b0f19; }
+  .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  nav {
+    display: flex; gap: 8px; overflow-x: auto; padding: 12px 20px;
+    background: #0f1628; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+  }
+  nav button { background: transparent; color: var(--muted); border: 1px solid transparent; white-space: nowrap; }
+  nav button.active { background: var(--card2); color: var(--accent); border-color: var(--accent); }
+  main { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .card h2, .card h3 { color: var(--accent); margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--accent); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  .sprite {
+    display: inline-block; background-repeat: no-repeat; border-radius: 50%;
+    border: 1.5px solid var(--border); background-color: #fff; flex-shrink: 0;
+  }
+  .sprite-logo { border-radius: 8px; background-color: #fff; }
+  .row-flex { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 700; background: var(--card2); color: var(--accent2);
+  }
+  .badge-ok { background: rgba(34,197,94,0.18); color: var(--ok); }
+  .badge-wait { background: rgba(148,163,184,0.15); color: var(--muted); }
+  select, input, textarea {
+    background: #0d1323; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 0.85rem; width: 100%;
+  }
+  .fixture-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .fixture-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .fixture-teams { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.98rem; flex-wrap: wrap; }
+  .score-box { background: #0a0f1c; padding: 4px 12px; border-radius: 8px; color: var(--accent); font-weight: 800; }
+  .fixture-editor {
+    margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+    display: none;
+  }
+  .fixture-editor.open { display: block; }
+  .stat-row { display: grid; grid-template-columns: 2fr 0.7fr 0.7fr 0.7fr 0.7fr 0.8fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+  .news-item {
+    background: var(--card2); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 12px; margin-bottom: 10px;
+  }
+  .news-item.manual { border-left-color: var(--accent2); }
+  .news-meta { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .player-chip {
+    display: flex; align-items: center; gap: 10px; background: var(--card2);
+    padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .player-chip small { color: var(--muted); display: block; font-size: 0.72rem; }
+  @media (max-width: 720px) {
+    .stat-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>🏆 ELITE EUROPEAN eFOOTBALL LEAGUE – SEASON 04</h1>
+    <p>6 Clubs • 138 Players • 12 Exclusive Managers • 30 Matches • Auto & Manual News</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn-blue" onclick="exportData()">⬇ Export JSON</button>
+    <button class="btn-danger" onclick="resetAll()">↺ Reset League</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="table">Standings</button>
+  <button data-tab="clubs">Clubs & Managers</button>
+  <button data-tab="fixtures">Fixtures (01–30)</button>
+  <button data-tab="stats">Player & GK Stats</button>
+  <button data-tab="news">News & Commentary</button>
+</nav>
+
+<main>
+  <!-- STANDINGS -->
+  <section id="table" class="section active">
+    <div class="card">
+      <h2>League Table</h2>
+      <div style="overflow-x:auto;">
+        <table id="standingsTable">
+          <thead>
+            <tr>
+              <th>#</th><th>Club & Manager</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLUBS & MANAGERS -->
+  <section id="clubs" class="section">
+    <div class="grid grid-2" id="clubsGrid"></div>
+  </section>
+
+  <!-- FIXTURES -->
+  <section id="fixtures" class="section">
+    <div class="card" style="margin-bottom:14px;">
+      <h2>Match Fixtures & Inline Entry</h2>
+      <p style="font-size:0.84rem;color:var(--muted);">
+        Click <b>Edit Match</b> on any fixture to update Score, Goals, Assists, Player Ratings, GK Saves & Clean Sheets. Saving automatically posts match commentary to the News tab!
+      </p>
+    </div>
+    <h3 style="color:var(--accent);margin:14px 0 8px;">🏆 FIRST LEG – MATCHES 01–15</h3>
+    <div id="leg1List"></div>
+    <h3 style="color:var(--accent);margin:20px 0 8px;">🏆 SECOND LEG – MATCHES 16–30</h3>
+    <div id="leg2List"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats" class="section">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Top Scorers (Goals)</h2>
+        <table><thead><tr><th>Player</th><th>Club</th><th>G</th></tr></thead><tbody id="topGoals"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Top Assists</h2>
+        <table><thead><tr><th>Player</th><th>Club</th><th>A</th></tr></thead><tbody id="topAssists"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Highest Avg Rating</h2>
+        <table><thead><tr><th>Player</th><th>Club</th><th>Avg</th></tr></thead><tbody id="topRating"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Goalkeeper Saves & Clean Sheets</h2>
+        <table><thead><tr><th>Goalkeeper</th><th>Club</th><th>Saves</th><th>CS</th></tr></thead><tbody id="topGK"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section id="news" class="section">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Post Manual News / Commentary</h2>
+      <div class="grid" style="gap:8px;">
+        <input id="manualTitle" placeholder="Headline (e.g. Classic comeback at Santiago Bernabéu!)" />
+        <textarea id="manualBody" rows="3" placeholder="Write match report or transfer news..."></textarea>
+        <button class="btn-gold" style="width:fit-content;" onclick="addManualNews()">+ Publish News</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Live News Feed (Auto + Manual)</h2>
+      <div id="newsFeed"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const STORAGE_KEY = "eeel_s4_data_v1";
+
+// Sprite definitions matching uploaded grid images in /images/
+const LOGO_SPRITES = {
+  "Arsenal": [0,0], "Manchester United": [1,0], "Real Madrid": [2,0],
+  "AC Milan": [0,1], "Barcelona": [1,1], "Bayern Munich": [2,1]
+};
+
+const MANAGERS = [
+  "Jürgen Klopp", "Arsène Wenger", "José Mourinho", "Ruben Amorim",
+  "Didier Deschamps", "Roberto Martínez", "Fabio Capello", "Frank Lampard",
+  "Hansi Flick", "Mikel Arteta", "Franz Beckenbauer", "Cesc Fàbregas"
+];
+
+const CLUB_FILES = {
+  "AC Milan": "images/AC Milan.jpeg",
+  "Arsenal": "images/Arsenal.jpeg",
+  "Barcelona": "images/Barcelona.jpeg",
+  "Bayern Munich": "images/Bayern Munich.jpeg",
+  "Manchester United": "images/Manchester United.jpeg",
+  "Real Madrid": "images/Real Madrid.jpeg"
+};
+
+const SQUADS = {
+  "AC Milan": [
+    ["Aubameyang","CF"],["Van Basten","CF"],["Harry Kane","CF"],["Dusan Vlahovic","CF"],["Dennis Bergkamp","SS"],
+    ["Bruno","AMF"],["Uli Hoeneß","AMF"],["Frank Ribèry","AMF"],["Phil Foden","AMF"],["Gavi","CMF"],
+    ["Gerrard","CMF"],["Jack Wilshere","CMF"],["Ødegard","CMF"],["Pedro Neto","LMF"],["Seedorf","DMF"],
+    ["Fabinho","DMF"],["Noussair Mazraoui","LB"],["Giovanni Di Lorenzo","RB"],["Tony Adams","CB"],["Guéhi","CB"],
+    ["Marquinhos","CB"],["Emmanuel Agbadou","CB"],["Iker Casillas","GK"]
+  ],
+  "Bayern Munich": [
+    ["Fernando Torres","CF"],["Stoichkov","CF"],["Berbatov","CF"],["Michael Owen","CF"],["Victor Osimhen","SS"],
+    ["Khvicha Kvaratskhelia","LWF"],["Eden Hazard","LWF"],["Raphinha","AMF"],["Stojković","AMF"],["De Bruyne","CMF"],
+    ["Iniesta","CMF"],["Henderson","DMF"],["Gravenberch","DMF"],["Bernardo Silva","DMF"],["Rúben Neves","DMF"],
+    ["Roberto Carlos","LB"],["Javier Zanetti","LB"],["Koundé","RB"],["Cannavaro","CB"],["Rúben Dias","CB"],
+    ["Éder Militão","CB"],["De Ligt","CB"],["Oliver Kahn","GK"]
+  ],
+  "Real Madrid": [
+    ["Batistuta","CF"],["Mbappé","CF"],["Koller","CF"],["Arda Güler","SS"],["Rummenigge","SS"],
+    ["Maradona","SS"],["Neymar","LWF"],["Ronaldinho","LWF"],["Sadio Mane","LWF"],["Musiala","AMF"],
+    ["Ibrahim Maza","AMF"],["Xabi Alonso","CMF"],["Alexis Mac Allister","CMF"],["Rodri","DMF"],["Patrick Vieira","DMF"],
+    ["Marcelo","LB"],["Costacurta","RB"],["Hakimi","RB"],["Bastoni","CB"],["Beckenbauer","CB"],
+    ["Gvardiol","CB"],["William Pacho","CB"],["Diogo Costa","GK"]
+  ],
+  "Barcelona": [
+    ["Drogba","CF"],["Kai Havertz","CF"],["Sunil Chhetri","CF"],["Shevchenko","CF"],["Anthony Gordon","LWF"],
+    ["Luis Díaz","LWF"],["Saka","RWF"],["Mohamed Salah","RWF"],["Messi","AMF"],["Jude Bellingham","AMF"],
+    ["Kaká","AMF"],["Modrić","CMF"],["Pedri","CMF"],["Orkun Kökçü","CMF"],["Beckham","CMF"],
+    ["N'Golo Kanté","DMF"],["Emmanuel Petit","DMF"],["Calafiori","LB"],["Cafu","RB"],["Van Buyten","CB"],
+    ["Akanji","CB"],["Cubarsí","CB"],["Courtois","GK"]
+  ],
+  "Arsenal": [
+    ["Henry","CF"],["Eto'o","CF"],["Haaland","CF"],["Raúl","SS"],["Vinícius Júnior","LWF"],
+    ["Dembélé","RWF"],["Cantona","AMF"],["Dani Olmo","AMF"],["Mikel Merino","AMF"],["Szoboszlai","CMF"],
+    ["McKennie","CMF"],["Rice","CMF"],["João Neves","CMF"],["Tonali","DMF"],["Kimmich","DMF"],
+    ["Onana","DMF"],["Grimaldo","LB"],["Wan-Bissaka","RB"],["Huijsen","CB"],["Bassey","CB"],
+    ["Gabriel","CB"],["Jonathan Tah","CB"],["Seaman","GK"]
+  ],
+  "Manchester United": [
+    ["Ronaldo","CF"],["Massaro","CF"],["Diego Forlán","CF"],["Wayne Rooney","CF"],["João Felix","LWF"],
+    ["Lamine Yamal","RWF"],["Olise","RWF"],["Donadoni","AMF"],["Mbeumo","AMF"],["Cunha","AMF"],
+    ["Rabiot","CMF"],["Vitinha","CMF"],["Paul Scholes","LMF"],["Rijkaard","DMF"],["Nuno Mendes","LB"],
+    ["Trent Alexander-Arnold","RB"],["Laporte","CB"],["Rio Ferdinand","CB"],["Virgil van Dijk","CB"],["Saliba","CB"],
+    ["Jose Maria Gimenez","CB"],["Lammens","GK"],["Szczęsny","GK"]
+  ]
+};
+
+const INITIAL_FIXTURES = [
+  [1,"Bayern Munich","Real Madrid","Allianz Arena",1],
+  [2,"Manchester United","Arsenal","Old Trafford",1],
+  [3,"Real Madrid","Barcelona","Santiago Bernabéu",1],
+  [4,"Arsenal","AC Milan","Emirates Stadium",1],
+  [5,"Barcelona","Bayern Munich","Spotify Camp Nou",1],
+  [6,"Real Madrid","Manchester United","Santiago Bernabéu",1],
+  [7,"Bayern Munich","Arsenal","Allianz Arena",1],
+  [8,"AC Milan","Barcelona","San Siro",1],
+  [9,"Manchester United","Bayern Munich","Old Trafford",1],
+  [10,"AC Milan","Real Madrid","San Siro",1],
+  [11,"Barcelona","Manchester United","Spotify Camp Nou",1],
+  [12,"Real Madrid","Arsenal","Santiago Bernabéu",1],
+  [13,"Bayern Munich","AC Milan","Allianz Arena",1],
+  [14,"Arsenal","Barcelona","Emirates Stadium",1],
+  [15,"Manchester United","AC Milan","Old Trafford",1],
+  [16,"Barcelona","Arsenal","Spotify Camp Nou",2],
+  [17,"Real Madrid","AC Milan","Santiago Bernabéu",2],
+  [18,"Arsenal","Manchester United","Emirates Stadium",2],
+  [19,"Bayern Munich","AC Milan","Allianz Arena",2],
+  [20,"Real Madrid","Arsenal","Santiago Bernabéu",2],
+  [21,"AC Milan","Barcelona","San Siro",2],
+  [22,"Arsenal","Bayern Munich","Emirates Stadium",2],
+  [23,"Barcelona","Real Madrid","Spotify Camp Nou",2],
+  [24,"Manchester United","Bayern Munich","Old Trafford",2],
+  [25,"Arsenal","AC Milan","Emirates Stadium",2],
+  [26,"Manchester United","Barcelona","Old Trafford",2],
+  [27,"Real Madrid","Bayern Munich","Santiago Bernabéu",2],
+  [28,"AC Milan","Manchester United","San Siro",2],
+  [29,"Barcelona","Bayern Munich","Spotify Camp Nou",2],
+  [30,"Manchester United","Real Madrid","Old Trafford",2]
+];
+
+function defaultState() {
+  return {
+    managers: {
+      "Bayern Munich": "", "Real Madrid": "", "Manchester United": "",
+      "Arsenal": "", "Barcelona": "", "AC Milan": ""
+    },
+    fixtures: INITIAL_FIXTURES.map(([id,home,away,venue,leg]) => ({
+      id, home, away, venue, leg, played: false, hg: 0, ag: 0, stats: []
+    })),
+    news: [
+      { id: Date.now(), type: "auto", title: "🏆 Welcome to Season 04!", body: "6 European giants, 138 players, and 30 fixtures are set. Assign exclusive managers and enter match results inline to trigger live commentary.", time: new Date().toLocaleString() }
+    ]
+  };
+}
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState();
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+// Sprite helpers
+function logoHTML(club, size=34) {
+  const [c, r] = LOGO_SPRITES[club] || [0,0];
+  return `<span class="sprite sprite-logo" style="width:${size}px;height:${size}px;background-image:url('images/Club Logos.jpeg');background-size:300% 200%;background-position:${c*50}% ${r*100}%;"></span>`;
+}
+function managerHTML(name, size=34) {
+  const idx = MANAGERS.indexOf(name);
+  if (idx < 0) return `<span class="sprite" style="width:${size}px;height:${size}px;background:#1e293b;"></span>`;
+  const c = idx % 4, r = Math.floor(idx / 4);
+  return `<span class="sprite" style="width:${size}px;height:${size}px;background-image:url('images/Manager Images.jpeg');background-size:400% 300%;background-position:${(c/3)*100}% ${(r/2)*100}%;"></span>`;
+}
+function playerHTML(club, idx, size=36) {
+  const c = idx % 5, r = Math.floor(idx / 5);
+  return `<span class="sprite" style="width:${size}px;height:${size}px;background-image:url('${CLUB_FILES[club]}');background-size:500% 500%;background-position:${(c/4)*100}% ${(r/4)*100}%;"></span>`;
+}
+
+// Tabs
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  };
+});
+
+function computeStandings() {
+  const map = {};
+  Object.keys(SQUADS).forEach(c => map[c] = { club:c, p:0, w:0, d:0, l:0, gf:0, ga:0, gd:0, pts:0 });
+  state.fixtures.forEach(f => {
+    if (!f.played) return;
+    const h = map[f.home], a = map[f.away];
+    h.p++; a.p++; h.gf += f.hg; h.ga += f.ag; a.gf += f.ag; a.ga += f.hg;
+    if (f.hg > f.ag) { h.w++; a.l++; h.pts += 3; }
+    else if (f.hg < f.ag) { a.w++; h.l++; a.pts += 3; }
+    else { h.d++; a.d++; h.pts++; a.pts++; }
+  });
+  return Object.values(map).map(x => ({...x, gd: x.gf - x.ga}))
+    .sort((a,b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+}
+
+function renderStandings() {
+  const tb = document.querySelector("#standingsTable tbody");
+  tb.innerHTML = computeStandings().map((r,i) => `
+    <tr>
+      <td><b>${i+1}</b></td>
+      <td>
+        <div class="row-flex">
+          ${logoHTML(r.club, 30)}
+          <div>
+            <b>${r.club}</b>
+            <div style="font-size:0.76rem;color:var(--muted);" class="row-flex">
+              ${state.managers[r.club] ? managerHTML(state.managers[r.club], 18) : ""}
+              ${state.managers[r.club] || "No manager assigned"}
+            </div>
+          </div>
+        </div>
+      </td>
+      <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+      <td>${r.gf}</td><td>${r.ga}</td><td>${r.gd >= 0 ? "+"+r.gd : r.gd}</td><td><b style="color:var(--accent);">${r.pts}</b></td>
+    </tr>
+  `).join("");
+}
+
+function assignManager(club, mgr) {
+  state.managers[club] = mgr;
+  saveState(); renderAll();
+}
+
+function renderClubs() {
+  const taken = Object.entries(state.managers).filter(([,v]) => v).reduce((acc,[k,v]) => (acc[v]=k, acc), {});
+  document.getElementById("clubsGrid").innerHTML = Object.keys(SQUADS).map(club => {
+    const cur = state.managers[club] || "";
+    const opts = `<option value="">-- Select Manager --</option>` + MANAGERS.map(m => {
+      const owner = taken[m];
+      const disabled = owner && owner !== club ? "disabled" : "";
+      return `<option value="${m}" ${m===cur?"selected":""} ${disabled}>${m}${disabled ? ` (Taken by ${owner})` : ""}</option>`;
+    }).join("");
+    return `
+      <div class="card">
+        <div class="row-flex" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row-flex">${logoHTML(club, 42)}<div><h3 style="margin:0;">${club}</h3><small style="color:var(--muted);">${SQUADS[club].length} Players</small></div></div>
+          <div class="row-flex">${cur ? managerHTML(cur, 42) : ""}</div>
+        </div>
+        <label style="font-size:0.78rem;color:var(--muted);">Assigned Manager (Exclusive)</label>
+        <select style="margin:6px 0 12px;" onchange="assignManager('${club}', this.value)">${opts}</select>
+        <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;max-height:300px;overflow:auto;">
+          ${SQUADS[club].map(([name,pos], idx) => `
+            <div class="player-chip">
+              ${playerHTML(club, idx, 34)}
+              <div><b style="font-size:0.82rem;">${name}</b><small>${pos}</small></div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function fixtureCardHTML(f) {
+  const players = [
+    ...SQUADS[f.home].map(([n,p]) => ({val:`${f.home}|${n}|${p}`, label:`${n} (${p} - ${f.home})`})),
+    ...SQUADS[f.away].map(([n,p]) => ({val:`${f.away}|${n}|${p}`, label:`${n} (${p} - ${f.away})`}))
+  ];
+  const statRows = f.stats.map((s, idx) => `
+    <div class="stat-row">
+      <select onchange="updStat(${f.id},${idx},'player',this.value)">
+        ${players.map(pl => `<option value="${pl.val}" ${pl.val===s.player?"selected":""}>${pl.label}</option>`).join("")}
+      </select>
+      <input type="number" min="0" value="${s.g}" placeholder="G" title="Goals" onchange="updStat(${f.id},${idx},'g',+this.value)" />
+      <input type="number" min="0" value="${s.a}" placeholder="A" title="Assists" onchange="updStat(${f.id},${idx},'a',+this.value)" />
+      <input type="number" step="0.1" min="0" max="10" value="${s.r}" placeholder="Rtg" title="Rating" onchange="updStat(${f.id},${idx},'r',+this.value)" />
+      <input type="number" min="0" value="${s.saves}" placeholder="Sv" title="GK Saves" onchange="updStat(${f.id},${idx},'saves',+this.value)" />
+      <label style="font-size:0.75rem;display:flex;align-items:center;gap:4px;"><input type="checkbox" style="width:auto;" ${s.cs?"checked":""} onchange="updStat(${f.id},${idx},'cs',this.checked)"/> CS</label>
+      <button class="btn-danger" style="padding:5px 8px;" onclick="rmStat(${f.id},${idx})">✕</button>
+    </div>
+  `).join("");
+
+  return `
+    <div class="fixture-card" id="fx-${f.id}">
+      <div class="fixture-head">
+        <div class="fixture-teams">
+          <span class="badge">#${String(f.id).padStart(2,"0")}</span>
+          <span class="row-flex">${logoHTML(f.home,26)} ${f.home}</span>
+          <span class="score-box">${f.played ? `${f.hg} – ${f.ag}` : "VS"}</span>
+          <span class="row-flex">${f.away} ${logoHTML(f.away,26)}</span>
+        </div>
+        <div class="row-flex">
+          <span style="font-size:0.78rem;color:var(--muted);">🏟️ ${f.venue}</span>
+          <span class="badge ${f.played?"badge-ok":"badge-wait"}">${f.played?"Full-Time":"Scheduled"}</span>
+          <button class="btn-ghost" onclick="toggleEdit(${f.id})">Edit Match</button>
+        </div>
+      </div>
+      <div class="fixture-editor" id="edit-${f.id}">
+        <div class="row-flex" style="margin-bottom:10px;flex-wrap:wrap;">
+          <label style="font-size:0.82rem;">${f.home} Goals: <input type="number" min="0" id="hg-${f.id}" value="${f.hg}" style="width:70px;"></label>
+          <label style="font-size:0.82rem;">${f.away} Goals: <input type="number" min="0" id="ag-${f.id}" value="${f.ag}" style="width:70px;"></label>
+          <button class="btn-blue" onclick="addStatRow(${f.id})">+ Add Player Stat (G/A/Rating/GK)</button>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:4px;">Columns: Player • Goals • Assists • Rating • GK Saves • Clean Sheet</div>
+        ${statRows}
+        <div class="row-flex" style="margin-top:10px;">
+          <button class="btn-gold" onclick="saveMatch(${f.id})">Save Result & Post News</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderFixtures() {
+  document.getElementById("leg1List").innerHTML = state.fixtures.filter(f => f.leg===1).map(fixtureCardHTML).join("");
+  document.getElementById("leg2List").innerHTML = state.fixtures.filter(f => f.leg===2).map(fixtureCardHTML).join("");
+}
+
+function toggleEdit(id) { document.getElementById(`edit-${id}`).classList.toggle("open"); }
+function addStatRow(id) {
+  const f = state.fixtures.find(x => x.id===id);
+  const first = SQUADS[f.home][0];
+  f.stats.push({ player: `${f.home}|${first[0]}|${first[1]}`, g:0, a:0, r:7.0, saves:0, cs:false });
+  saveState(); renderFixtures(); document.getElementById(`edit-${id}`).classList.add("open");
+}
+function updStat(id, idx, key, val) {
+  const f = state.fixtures.find(x => x.id===id);
+  f.stats[idx][key] = val; saveState();
+}
+function rmStat(id, idx) {
+  const f = state.fixtures.find(x => x.id===id);
+  f.stats.splice(idx, 1); saveState(); renderFixtures(); document.getElementById(`edit-${id}`).classList.add("open");
+}
+
+function saveMatch(id) {
+  const f = state.fixtures.find(x => x.id===id);
+  f.hg = parseInt(document.getElementById(`hg-${id}`).value || 0, 10);
+  f.ag = parseInt(document.getElementById(`ag-${id}`).value || 0, 10);
+  f.played = true;
+
+  const scorers = f.stats.filter(s => s.g > 0).map(s => `${s.player.split("|")[1]} (${s.g})`);
+  const assisters = f.stats.filter(s => s.a > 0).map(s => `${s.player.split("|")[1]} (${s.a})`);
+  const outcome = f.hg > f.ag ? `${f.home} overpower ${f.away}!` : f.hg < f.ag ? `${f.away} stun ${f.home}!` : `Points shared between ${f.home} and ${f.away}!`;
+  const commentary = [
+    `Full-time at ${f.venue}: ${f.home} ${f.hg}–${f.ag} ${f.away}.`,
+    scorers.length ? `Goals: ${scorers.join(", ")}.` : "",
+    assisters.length ? `Assists: ${assisters.join(", ")}.` : ""
+  ].filter(Boolean).join(" ");
+
+  state.news.unshift({
+    id: Date.now(), type: "auto",
+    title: `Match ${String(f.id).padStart(2,"0")}: ${outcome}`,
+    body: commentary, time: new Date().toLocaleString()
+  });
+
+  saveState(); renderAll();
+}
+
+function renderStats() {
+  const agg = {};
+  state.fixtures.forEach(f => f.stats.forEach(s => {
+    const [club, name, pos] = s.player.split("|");
+    const k = `${club}|${name}`;
+    if (!agg[k]) agg[k] = { club, name, pos, g:0, a:0, rSum:0, rCnt:0, saves:0, cs:0 };
+    agg[k].g += Number(s.g||0);
+    agg[k].a += Number(s.a||0);
+    if (s.r) { agg[k].rSum += Number(s.r); agg[k].rCnt++; }
+    agg[k].saves += Number(s.saves||0);
+    if (s.cs) agg[k].cs++;
+  }));
+  const list = Object.values(agg);
+  document.getElementById("topGoals").innerHTML = list.filter(x=>x.g>0).sort((a,b)=>b.g-a.g).slice(0,10).map(x=>`<tr><td>${x.name}</td><td>${x.club}</td><td><b>${x.g}</b></td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--muted);">No goals logged yet.</td></tr>`;
+  document.getElementById("topAssists").innerHTML = list.filter(x=>x.a>0).sort((a,b)=>b.a-a.a).slice(0,10).map(x=>`<tr><td>${x.name}</td><td>${x.club}</td><td><b>${x.a}</b></td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--muted);">No assists logged yet.</td></tr>`;
+  document.getElementById("topRating").innerHTML = list.filter(x=>x.rCnt>0).sort((a,b)=>(b.rSum/b.rCnt)-(a.rSum/a.rCnt)).slice(0,10).map(x=>`<tr><td>${x.name}</td><td>${x.club}</td><td><b>${(x.rSum/x.rCnt).toFixed(2)}</b></td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--muted);">No ratings logged yet.</td></tr>`;
+  document.getElementById("topGK").innerHTML = list.filter(x=>x.pos==="GK"||x.saves>0||x.cs>0).sort((a,b)=>b.cs-a.cs||b.saves-a.saves).slice(0,10).map(x=>`<tr><td>${x.name}</td><td>${x.club}</td><td>${x.saves}</td><td><b>${x.cs}</b></td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted);">No goalkeeper stats logged yet.</td></tr>`;
+}
+
+function addManualNews() {
+  const t = document.getElementById("manualTitle").value.trim();
+  const b = document.getElementById("manualBody").value.trim();
+  if (!t || !b) return;
+  state.news.unshift({ id: Date.now(), type: "manual", title: t, body: b, time: new Date().toLocaleString() });
+  document.getElementById("manualTitle").value = "";
+  document.getElementById("manualBody").value = "";
+  saveState(); renderNews();
+}
+
+function renderNews() {
+  document.getElementById("newsFeed").innerHTML = state.news.map(n => `
+    <div class="news-item ${n.type==="manual"?"manual":""}">
+      <div class="news-meta"><span>${n.type==="manual"?"✍️ Manual News":"⚡ Auto Commentary"}</span><span>${n.time}</span></div>
+      <h3 style="margin-bottom:4px;font-size:1rem;color:var(--text);">${n.title}</h3>
+      <p style="font-size:0.88rem;color:var(--muted);">${n.body}</p>
+    </div>
+  `).join("");
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "eeel-season04-backup.json"; a.click();
+}
+
+function resetAll() {
+  if (confirm("Reset all scores, managers, stats and news? (No PIN required)")) {
+    state = defaultState(); saveState(); renderAll();
+  }
+}
+
+function renderAll() { renderStandings(); renderClubs(); renderFixtures(); renderStats(); renderNews(); }
+renderAll();
+</script>
+</body>
+</html>
